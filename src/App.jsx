@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { 
   Users, Map, BookOpen, FileText, Upload, Filter, MapPin, 
-  ArrowRightLeft, Briefcase, Activity, CheckCircle2, List, ShieldCheck
+  ArrowRightLeft, Briefcase, Activity, CheckCircle2, List, ShieldCheck, FileQuestion
 } from 'lucide-react';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, 
@@ -53,6 +53,7 @@ export default function DashboardPertukaranGuru() {
   const [selectedPPDDipohon, setSelectedPPDDipohon] = useState('Semua PPD');
   const [selectedOpsyen, setSelectedOpsyen] = useState('Semua Opsyen');
   const [selectedSokongan, setSelectedSokongan] = useState('Semua Status');
+  const [selectedAlasan, setSelectedAlasan] = useState('Semua Alasan'); // Filter baharu
 
   // PENGENDALI MUAT NAIK FAIL CSV
   const handleFileUpload = (e) => {
@@ -69,8 +70,8 @@ export default function DashboardPertukaranGuru() {
   };
 
   // --- LOGIK MEMPROSES DATA SEBENAR ---
-  const { allRows, listPPDDipohon, listOpsyen, listSokongan, filteredRows } = useMemo(() => {
-    if (!csvData || csvData.length < 3) return { allRows: [], listPPDDipohon: [], listOpsyen: [], listSokongan: [], filteredRows: [] };
+  const { allRows, listPPDDipohon, listOpsyen, listSokongan, listAlasan, filteredRows } = useMemo(() => {
+    if (!csvData || csvData.length < 3) return { allRows: [], listPPDDipohon: [], listOpsyen: [], listSokongan: [], listAlasan: [], filteredRows: [] };
     
     // Baris 0 & 1 adalah header Excel, baris 2 mula data.
     const rawRows = csvData.filter(row => row.length > 50 && !isNaN(parseInt(row[0])));
@@ -96,6 +97,9 @@ export default function DashboardPertukaranGuru() {
     const uniqueSokongan = [...new Set(cleanedRows.map(r => r.sokonganKeluar))].filter(Boolean).sort();
     const listSokongan = ['Semua Status', ...uniqueSokongan];
 
+    const uniqueAlasan = [...new Set(cleanedRows.map(r => r.alasan))].filter(Boolean).sort();
+    const listAlasan = ['Semua Alasan', ...uniqueAlasan];
+
     const filteredForOpsyen = selectedPPDDipohon === 'Semua PPD' 
       ? cleanedRows 
       : cleanedRows.filter(r => r.ppdDipohon === selectedPPDDipohon);
@@ -108,11 +112,12 @@ export default function DashboardPertukaranGuru() {
       const matchPPD = selectedPPDDipohon === 'Semua PPD' || r.ppdDipohon === selectedPPDDipohon;
       const matchOpsyen = selectedOpsyen === 'Semua Opsyen' || r.opsyen === selectedOpsyen;
       const matchSokongan = selectedSokongan === 'Semua Status' || r.sokonganKeluar === selectedSokongan;
-      return matchPPD && matchOpsyen && matchSokongan;
+      const matchAlasan = selectedAlasan === 'Semua Alasan' || r.alasan === selectedAlasan;
+      return matchPPD && matchOpsyen && matchSokongan && matchAlasan;
     });
 
-    return { allRows: cleanedRows, listPPDDipohon, listOpsyen, listSokongan, filteredRows };
-  }, [csvData, selectedPPDDipohon, selectedOpsyen, selectedSokongan]);
+    return { allRows: cleanedRows, listPPDDipohon, listOpsyen, listSokongan, listAlasan, filteredRows };
+  }, [csvData, selectedPPDDipohon, selectedOpsyen, selectedSokongan, selectedAlasan]);
 
   // --- PENGKIRAAN STATISTIK UNTUK CARTA ---
   const { chartPPD, chartAlasan, chartOpsyen, statJantina } = useMemo(() => {
@@ -150,7 +155,7 @@ export default function DashboardPertukaranGuru() {
           <div className="w-20 h-20 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mx-auto mb-6">
             <ArrowRightLeft className="w-10 h-10" />
           </div>
-          <h1 className="text-2xl font-extrabold text-slate-800 mb-2">Dashboard e-Tukar Guru</h1>
+          <h1 className="text-2xl font-extrabold text-slate-800 mb-2">Dashboard eg-Tukar Pahang</h1>
           <p className="text-slate-500 mb-8 text-sm px-4">
             Sistem analisis data permohonan pertukaran guru. Sila muat naik fail <b>CSV</b> `sepadu_pelulus_masuk` anda.
           </p>
@@ -176,9 +181,9 @@ export default function DashboardPertukaranGuru() {
         <div className="p-6 border-b border-slate-200 bg-teal-600 text-white flex justify-between items-center shadow-inner">
           <div>
             <h1 className="text-lg font-bold leading-tight flex items-center gap-2">
-              <ArrowRightLeft className="w-5 h-5" /> e-Tukar
+              <ArrowRightLeft className="w-5 h-5" /> eg-Tukar
             </h1>
-            <p className="text-[11px] text-teal-100 font-medium mt-1 uppercase tracking-wider">Analisis Permohonan</p>
+            <p className="text-[11px] text-teal-100 font-medium mt-1 uppercase tracking-wider">Analisis Permohonan Kepada eg-Tukar Pahang</p>
           </div>
         </div>
         <div className="flex-1 overflow-y-auto py-6 px-3 space-y-2">
@@ -205,7 +210,7 @@ export default function DashboardPertukaranGuru() {
         {/* Top Header & Filters */}
         <header className="bg-white border-b border-slate-200 shrink-0 shadow-sm z-20">
           <div className="h-16 px-6 flex items-center justify-between">
-            <h2 className="text-lg font-bold text-slate-800">Analisis Kemasukan / Pertukaran</h2>
+            <h2 className="text-lg font-bold text-slate-800">Analisis Permohonan Masuk</h2>
             <div className="bg-teal-50 text-teal-700 px-4 py-1.5 rounded-full border border-teal-100 flex items-center gap-2">
               <Users className="w-4 h-4" />
               <span className="text-sm font-bold">{filteredRows.length} Permohonan</span>
@@ -217,13 +222,13 @@ export default function DashboardPertukaranGuru() {
               <Filter className="w-4 h-4" /> Tapis Data:
             </div>
             
-            <div className="flex gap-3 w-full max-w-4xl min-w-max">
+            <div className="flex gap-3 w-full max-w-5xl min-w-max">
               {/* Filter PPD */}
               <div className="relative flex-1">
                 <MapPin className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <select 
                   value={selectedPPDDipohon} 
-                  onChange={(e) => { setSelectedPPDDipohon(e.target.value); setSelectedOpsyen('Semua Opsyen'); setSelectedSokongan('Semua Status'); }}
+                  onChange={(e) => { setSelectedPPDDipohon(e.target.value); setSelectedOpsyen('Semua Opsyen'); setSelectedSokongan('Semua Status'); setSelectedAlasan('Semua Alasan');}}
                   className="w-full pl-9 pr-4 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none"
                 >
                   {listPPDDipohon.map(ppd => <option key={ppd} value={ppd}>{ppd}</option>)}
@@ -251,6 +256,18 @@ export default function DashboardPertukaranGuru() {
                   className="w-full pl-9 pr-4 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none"
                 >
                   {listSokongan.map(s => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </div>
+
+              {/* Filter Alasan */}
+              <div className="relative flex-1">
+                <FileQuestion className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <select 
+                  value={selectedAlasan} 
+                  onChange={(e) => setSelectedAlasan(e.target.value)}
+                  className="w-full pl-9 pr-4 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none truncate"
+                >
+                  {listAlasan.map(al => <option key={al} value={al} title={al}>{al}</option>)}
                 </select>
               </div>
             </div>
